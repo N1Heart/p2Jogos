@@ -91,9 +91,8 @@ labirinto_6 = [
 ]
 
 # Juntamos todas as fases em uma lista mãe
-fases = [labirinto_5,]
-fase_atual = 0 #
-
+fase_atual = 0 
+fases = [labirinto_1, labirinto_2, labirinto_3, labirinto_4, labirinto_5, labirinto_6]
 
 # --- CONFIGURAÇÃO DA CHAVE ---
 # Lista com as posições da chave para cada fase
@@ -116,7 +115,18 @@ y = Y_INICIAL
 raio = 15
 velocidade = 5 # Velocidade ajustada para rodar bem a 60 FPS
 
+fonte = pygame.font.SysFont(None, 50)
 
+tempo_inicial = pygame.time.get_ticks()
+tempo_limite = 3
+
+def desenhar_cronometro():
+    tempo_passado = (pygame.time.get_ticks() - tempo_inicial) // 1000
+    tempo_restante = max(0, tempo_limite - tempo_passado)
+
+    texto = fonte.render(f"Tempo: {tempo_restante}", True, "white")
+    screen.blit(texto, (10, 60))
+    
 while running:
     clock.tick(60) # Garante que o jogo rode a 60 quadros por segundo
    
@@ -138,42 +148,48 @@ while running:
 
     # Cria o retângulo virtual da bola
     bola_rect = pygame.Rect(x - raio, y - raio, raio * 2, raio * 2)
-   
+
+    # Verifica se o tempo acabou
+    tempo_passado = (pygame.time.get_ticks() - tempo_inicial) // 1000
+
+    if tempo_passado >= tempo_limite:
+        x, y = X_INICIAL, Y_INICIAL
+        tempo_inicial = pygame.time.get_ticks()
+
     # --- COLISÃO COM AS PAREDES DA FASE ATUAL ---
     for barra in fases[fase_atual]:
         if bola_rect.colliderect(barra):
-            x, y = X_INICIAL, Y_INICIAL  # Reseta posição ao morrer
-            break            
-
+            x, y = X_INICIAL, Y_INICIAL
+            tempo_inicial = pygame.time.get_ticks()
+            break
 
     # --- COLISÃO COM A CHAVE (MUDANÇA DE FASE) ---
     if bola_rect.colliderect(chave):
-        fase_atual += 1 # Avança o número da fase
-       
-        # Verifica se ainda existem fases disponíveis
+        fase_atual += 1
+
         if fase_atual < len(fases):
-            print(f"Próxima fase! Carregando Fase {fase_atual + 1}")
-            x, y = X_INICIAL, Y_INICIAL       # Reposiciona o personagem no início
-            chave = posicoes_chaves[fase_atual] # Atualiza a posição da chave para a nova fase
+            chave = posicoes_chaves[fase_atual]
+            x, y = X_INICIAL, Y_INICIAL
+            tempo_inicial = pygame.time.get_ticks()
         else:
             print("Parabéns! Você fechou todos os labirintos!")
-            running = False # Fecha o jogo se acabarem as fases
-
+            running = False
 
     # --- DESENHOS NA TELA ---
     screen.fill("black")
-   
-    # Desenha apenas o labirinto da fase ativa
+
     for barra in fases[fase_atual]:
         pygame.draw.rect(screen, COR_CAMINHO, barra)
-       
-    # Desenha a chave da fase ativa
-    pygame.draw.rect(screen, COR_CHAVE, chave)
-   
-    # Desenha o jogador
-    pygame.draw.circle(screen, COR_BOLA, (int(x), int(y)), raio)
-    print("x",x ," y",y)
-    pygame.display.flip()
 
+    pygame.draw.rect(screen, COR_CHAVE, chave)
+
+    pygame.draw.circle(screen, COR_BOLA, (int(x), int(y)), raio)
+
+    texto_fase = fonte.render(f"Fase: {fase_atual + 1}", True, "white")
+    screen.blit(texto_fase, (10, 10))
+
+    desenhar_cronometro()
+
+    pygame.display.flip()
 
 pygame.quit()
