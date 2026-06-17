@@ -1,5 +1,5 @@
 import pygame
-
+import random
 
 pygame.init()
 
@@ -15,7 +15,6 @@ COR_CHAVE = (0, 0, 255)
 
 
 # --- DEFINIÇÃO DOS LABIRINTOS (Fases) ---
-# Labirinto 1 (O seu mapa original)
 labirinto_1 = [
     pygame.Rect(50, 50, 1180, 20), pygame.Rect(50, 650, 1180, 20),
     pygame.Rect(50, 50, 20, 620), pygame.Rect(1210, 50, 20, 620),
@@ -68,13 +67,10 @@ labirinto_5 = [
     pygame.Rect(50, 50, 20, 620), pygame.Rect(1210, 50, 20, 620),
     
     # Paredes internas
-    pygame.Rect(150, 50, 20, 400), pygame.Rect(300, 150, 20, 400),
-    pygame.Rect(450, 50, 20, 400), pygame.Rect(600, 150, 20, 400),
-    pygame.Rect(750, 50, 20, 400), pygame.Rect(900, 150, 20, 400),
-    pygame.Rect(1050, 50, 20, 500), pygame.Rect(150, 550, 150, 20),
-    pygame.Rect(300, 150, 150, 20), pygame.Rect(450, 550, 150, 20),
-    pygame.Rect(600, 150, 150, 20), pygame.Rect(750, 550, 150, 20),
-    pygame.Rect(900, 150, 150, 20)
+    pygame.Rect(150, 50, 20, 500), pygame.Rect(300, 150, 20, 500),
+    pygame.Rect(450, 50, 20, 500), pygame.Rect(600, 150, 20, 500),
+    pygame.Rect(750, 50, 20, 500), pygame.Rect(900, 150, 20, 500),
+    pygame.Rect(1050, 50, 20, 500),
 ]
 
 
@@ -91,7 +87,7 @@ labirinto_6 = [
 ]
 
 # Juntamos todas as fases em uma lista mãe
-fases = [labirinto_5,]
+fases = [labirinto_1,labirinto_2,labirinto_3,labirinto_4,labirinto_5,labirinto_6]
 fase_atual = 0 #
 
 
@@ -102,8 +98,8 @@ posicoes_chaves = [
     pygame.Rect(100, 600, 30, 30),  # Posição na fase 2
     pygame.Rect(1100, 600, 30, 30), # Posição na fase 3
     pygame.Rect(1100, 600, 30, 30), # Posição na fase 4
-    pygame.Rect(100, 600, 30, 30),  # Posição na fase 5
-    pygame.Rect(1100, 600, 30, 30)  # Posição na fase 6 (pode ser a mesma da fase 1 ou diferente)
+    pygame.Rect(1100, 100, 30, 30),  # Posição na fase 5
+    pygame.Rect(480, 395, 30, 30)  # Posição na fase 6 (pode ser a mesma da fase 1 ou diferente)
 ]
 chave = posicoes_chaves[fase_atual]
 
@@ -148,16 +144,8 @@ while running:
 
     # --- COLISÃO COM A CHAVE (MUDANÇA DE FASE) ---
     if bola_rect.colliderect(chave):
-        fase_atual += 1 # Avança o número da fase
+        fase_atual = random.randint(0 ,5) # escolhe um labririnto aleatorio
        
-        # Verifica se ainda existem fases disponíveis
-        if fase_atual < len(fases):
-            print(f"Próxima fase! Carregando Fase {fase_atual + 1}")
-            x, y = X_INICIAL, Y_INICIAL       # Reposiciona o personagem no início
-            chave = posicoes_chaves[fase_atual] # Atualiza a posição da chave para a nova fase
-        else:
-            print("Parabéns! Você fechou todos os labirintos!")
-            running = False # Fecha o jogo se acabarem as fases
 
 
     # --- DESENHOS NA TELA ---
@@ -166,7 +154,7 @@ while running:
     # Desenha apenas o labirinto da fase ativa
     for barra in fases[fase_atual]:
         pygame.draw.rect(screen, COR_CAMINHO, barra)
-       
+        
     # Desenha a chave da fase ativa
     pygame.draw.rect(screen, COR_CHAVE, chave)
    
